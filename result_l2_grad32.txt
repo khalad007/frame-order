@@ -1,0 +1,84 @@
+
+===== cuts =====
+240
+Answer
+Adjacent accuracy: 0.9121338912133892
+Directed adjacent accuracy: 0.7489539748953975
+Kendall tau: 0.08165969316596933
+Reversed answer
+Adjacent accuracy: 0.9121338912133892
+Directed adjacent accuracy: 0.16317991631799164
+Kendall tau: -0.08165969316596922
+Best direction (by Kendall tau): answer
+
+===== action =====
+72
+Answer
+Adjacent accuracy: 0.9577464788732394
+Directed adjacent accuracy: 0.9577464788732394
+Kendall tau: 0.621283255086072
+Reversed answer
+Adjacent accuracy: 0.9577464788732394
+Directed adjacent accuracy: 0
+Kendall tau: -0.6212832550860721
+Best direction (by Kendall tau): answer
+
+===== static =====
+93
+Answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 1
+Kendall tau: 1
+Reversed answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 0
+Kendall tau: -1
+Best direction (by Kendall tau): answer
+
+===== fade =====
+240
+Answer
+Adjacent accuracy: 0.9874476987447699
+Directed adjacent accuracy: 0.9832635983263598
+Kendall tau: 0.29037656903765685
+Reversed answer
+Adjacent accuracy: 0.9874476987447699
+Directed adjacent accuracy: 0.0041841004184100415
+Kendall tau: -0.29037656903765696
+Best direction (by Kendall tau): answer
+
+===== cartoon =====
+84
+Answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 1
+Kendall tau: 1
+Reversed answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 0
+Kendall tau: -1
+Best direction (by Kendall tau): answer
+
+===== cuts_long =====
+1440
+Answer
+Adjacent accuracy: 0.9749826268241835
+Directed adjacent accuracy: 0.43015983321751217
+Kendall tau: -0.051893676164002756
+Reversed answer
+Adjacent accuracy: 0.9749826268241835
+Directed adjacent accuracy: 0.5448227936066713
+Kendall tau: 0.051893676164002756
+Best direction (by Kendall tau): reverse
+
+===== action_hd =====
+72
+Answer
+Adjacent accuracy: 0.9859154929577465
+Directed adjacent accuracy: 0.9859154929577465
+Kendall tau: 0.13928012519561817
+Reversed answer
+Adjacent accuracy: 0.9859154929577465
+Directed adjacent accuracy: 0
+Kendall tau: -0.13928012519561817
+Best direction (by Kendall tau): answer

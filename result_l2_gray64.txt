@@ -1,0 +1,84 @@
+
+===== cuts =====
+240
+Answer
+Adjacent accuracy: 0.9372384937238494
+Directed adjacent accuracy: 0.27615062761506276
+Kendall tau: 0.008019525801952532
+Reversed answer
+Adjacent accuracy: 0.9372384937238494
+Directed adjacent accuracy: 0.6610878661087866
+Kendall tau: -0.008019525801952643
+Best direction (by Kendall tau): answer
+
+===== action =====
+72
+Answer
+Adjacent accuracy: 0.9859154929577465
+Directed adjacent accuracy: 0.6901408450704225
+Kendall tau: -0.04147104851330208
+Reversed answer
+Adjacent accuracy: 0.9859154929577465
+Directed adjacent accuracy: 0.29577464788732394
+Kendall tau: 0.04147104851330208
+Best direction (by Kendall tau): reverse
+
+===== static =====
+93
+Answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 1
+Kendall tau: 1
+Reversed answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 0
+Kendall tau: -1
+Best direction (by Kendall tau): answer
+
+===== fade =====
+240
+Answer
+Adjacent accuracy: 0.9874476987447699
+Directed adjacent accuracy: 0.9832635983263598
+Kendall tau: 0.29037656903765685
+Reversed answer
+Adjacent accuracy: 0.9874476987447699
+Directed adjacent accuracy: 0.0041841004184100415
+Kendall tau: -0.29037656903765696
+Best direction (by Kendall tau): answer
+
+===== cartoon =====
+84
+Answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 1
+Kendall tau: 1
+Reversed answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 0
+Kendall tau: -1
+Best direction (by Kendall tau): answer
+
+===== cuts_long =====
+1440
+Answer
+Adjacent accuracy: 0.9777623349548298
+Directed adjacent accuracy: 0.47671994440583737
+Kendall tau: 0.03456682881630757
+Reversed answer
+Adjacent accuracy: 0.9777623349548298
+Directed adjacent accuracy: 0.5010423905489924
+Kendall tau: -0.03456682881630768
+Best direction (by Kendall tau): answer
+
+===== action_hd =====
+72
+Answer
+Adjacent accuracy: 0.9859154929577465
+Directed adjacent accuracy: 0.6901408450704225
+Kendall tau: -0.04147104851330208
+Reversed answer
+Adjacent accuracy: 0.9859154929577465
+Directed adjacent accuracy: 0.29577464788732394
+Kendall tau: 0.04147104851330208
+Best direction (by Kendall tau): reverse

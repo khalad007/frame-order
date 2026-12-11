@@ -1,0 +1,84 @@
+
+===== cuts =====
+240
+Answer
+Adjacent accuracy: 0.9581589958158996
+Directed adjacent accuracy: 0.5606694560669456
+Kendall tau: -0.0019525801952580135
+Reversed answer
+Adjacent accuracy: 0.9581589958158996
+Directed adjacent accuracy: 0.39748953974895396
+Kendall tau: 0.0019525801952580135
+Best direction (by Kendall tau): reverse
+
+===== action =====
+72
+Answer
+Adjacent accuracy: 0.9859154929577465
+Directed adjacent accuracy: 0
+Kendall tau: -0.13928012519561817
+Reversed answer
+Adjacent accuracy: 0.9859154929577465
+Directed adjacent accuracy: 0.9859154929577465
+Kendall tau: 0.13928012519561817
+Best direction (by Kendall tau): reverse
+
+===== static =====
+93
+Answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 1
+Kendall tau: 1
+Reversed answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 0
+Kendall tau: -1
+Best direction (by Kendall tau): answer
+
+===== fade =====
+240
+Answer
+Adjacent accuracy: 0.9874476987447699
+Directed adjacent accuracy: 0.9832635983263598
+Kendall tau: 0.29037656903765685
+Reversed answer
+Adjacent accuracy: 0.9874476987447699
+Directed adjacent accuracy: 0.0041841004184100415
+Kendall tau: -0.29037656903765696
+Best direction (by Kendall tau): answer
+
+===== cartoon =====
+84
+Answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 1
+Kendall tau: 1
+Reversed answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 0
+Kendall tau: -1
+Best direction (by Kendall tau): answer
+
+===== cuts_long =====
+1440
+Answer
+Adjacent accuracy: 0.9798471160528145
+Directed adjacent accuracy: 0.49200833912439196
+Kendall tau: -0.05532584356420345
+Reversed answer
+Adjacent accuracy: 0.9798471160528145
+Directed adjacent accuracy: 0.48783877692842254
+Kendall tau: 0.05532584356420356
+Best direction (by Kendall tau): reverse
+
+===== action_hd =====
+72
+Answer
+Adjacent accuracy: 0.9859154929577465
+Directed adjacent accuracy: 0.9859154929577465
+Kendall tau: 0.13928012519561817
+Reversed answer
+Adjacent accuracy: 0.9859154929577465
+Directed adjacent accuracy: 0
+Kendall tau: -0.13928012519561817
+Best direction (by Kendall tau): answer

@@ -1,0 +1,84 @@
+
+===== cuts =====
+240
+Answer
+Adjacent accuracy: 0.9456066945606695
+Directed adjacent accuracy: 0.5355648535564853
+Kendall tau: 0.2311715481171548
+Reversed answer
+Adjacent accuracy: 0.9456066945606695
+Directed adjacent accuracy: 0.4100418410041841
+Kendall tau: -0.2311715481171548
+Best direction (by Kendall tau): answer
+
+===== action =====
+72
+Answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 0
+Kendall tau: -1
+Reversed answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 1
+Kendall tau: 1
+Best direction (by Kendall tau): reverse
+
+===== static =====
+93
+Answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 1
+Kendall tau: 1
+Reversed answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 0
+Kendall tau: -1
+Best direction (by Kendall tau): answer
+
+===== fade =====
+240
+Answer
+Adjacent accuracy: 0.9832635983263598
+Directed adjacent accuracy: 0.9748953974895398
+Kendall tau: 0.29030683403068336
+Reversed answer
+Adjacent accuracy: 0.9832635983263598
+Directed adjacent accuracy: 0.008368200836820083
+Kendall tau: -0.29030683403068336
+Best direction (by Kendall tau): answer
+
+===== cartoon =====
+84
+Answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 1
+Kendall tau: 1
+Reversed answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 0
+Kendall tau: -1
+Best direction (by Kendall tau): answer
+
+===== cuts_long =====
+1440
+Answer
+Adjacent accuracy: 0.9784572619874913
+Directed adjacent accuracy: 0.5733148019457956
+Kendall tau: 0.4063431395259053
+Reversed answer
+Adjacent accuracy: 0.9784572619874913
+Directed adjacent accuracy: 0.40514246004169563
+Kendall tau: -0.4063431395259054
+Best direction (by Kendall tau): answer
+
+===== action_hd =====
+72
+Answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 1
+Kendall tau: 1
+Reversed answer
+Adjacent accuracy: 1
+Directed adjacent accuracy: 0
+Kendall tau: -1
+Best direction (by Kendall tau): answer
