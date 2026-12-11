@@ -1,9 +1,11 @@
 testdata/
+node_modules/
 out.txt
-perfect.txt
-echo out_*.txt>> .gitignore
-tools\diagnose_all.bat > diagnosis.txt
-echo diagnosis.txt>> .gitignore
-result_*.txtresult_*.txt
-cues_report.txt
+out_*.txt
 err_*.txt
+result_*.txt
+run1.txt
+run2.txt
+perfect.txt
+diagnosis.txt
+*_report.txt
