@@ -1,6 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import { buildDistances } from './distance.js';
 import { loadFrames } from './load.js';
+import { detectSegments } from './segments.js';
 
 function findRoot(parents, vertex) {
   while (vertex !== parents[vertex]) {
@@ -114,6 +115,10 @@ export async function run(directory) {
   start = performance.now();
   const converged = improvePath(path, distances);
   logTiming(converged ? '2-opt' : '2-opt (time budget reached)', start);
+
+  const count = frames.length;
+  const segments = detectSegments(path, (a, b) => distances[a * count + b]);
+  console.error(`Segments: ${segments.length} (lengths: ${segments.map((segment) => segment.length).join(', ')})`);
 
   const names = path.map((index) => frames[index].name).concat(failed);
   if (names.length > 0) process.stdout.write(`${names.join('\n')}\n`);
