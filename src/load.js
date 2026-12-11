@@ -31,6 +31,14 @@ function withoutTransparencyKey(bytes) {
   return bytes;
 }
 
+export function decodePng(bytes) {
+  return PNG.sync.read(withoutTransparencyKey(bytes), { skipRescale: true });
+}
+
+export function rgbSampleScale({ depth, colorType }) {
+  return colorType === 3 ? 1 : 255 / (2 ** depth - 1);
+}
+
 function cellRanges(length, size) {
   return Array.from({ length: size }, (_, cell) => {
     const start = Math.ceil(cell * length / size);
@@ -42,11 +50,12 @@ function cellRanges(length, size) {
   });
 }
 
-function boxRgb({ width, height, data, depth, colorType }, size) {
+function boxRgb(png, size) {
+  const { width, height, data } = png;
   const features = new Float32Array(size * size * 3);
   const columns = cellRanges(width, size);
   const rows = cellRanges(height, size);
-  const scale = colorType === 3 ? 1 : 255 / (2 ** depth - 1);
+  const scale = rgbSampleScale(png);
   let index = 0;
   for (const [top, bottom] of rows) {
     for (const [left, right] of columns) {
@@ -128,7 +137,7 @@ function extractFeatures(png, mode, mixRgbScale) {
 
 async function loadFrame(directory, name, mode, mixRgbScale) {
   const bytes = await readFile(join(directory, name));
-  const png = PNG.sync.read(withoutTransparencyKey(bytes), { skipRescale: true });
+  const png = decodePng(bytes);
   return {
     name,
     features: extractFeatures(png, mode, mixRgbScale),

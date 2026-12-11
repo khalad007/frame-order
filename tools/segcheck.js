@@ -1,10 +1,9 @@
 // Usage: node tools/segcheck.js <truth.json> <framesDir>
 
-import { readFile } from 'node:fs/promises';
 import { buildDistances } from '../src/distance.js';
-import { loadFrames } from '../src/load.js';
 import { detectSegments } from '../src/segments.js';
 import { greedyPath, improvePath } from '../src/solve.js';
+import { loadTruthFrames, splitTruth } from './truth_segments.js';
 
 function printSegments(label, segments) {
   console.log(`${label}: ${segments.length} (lengths: ${segments.map((segment) => segment.length).join(', ')})`);
@@ -38,22 +37,7 @@ async function main() {
   if (args.length !== 2 || args.some((arg) => !arg)) {
     throw new Error('Usage: node tools/segcheck.js <truth.json> <framesDir>');
   }
-  const [truthPath, framesDir] = args;
-  const truth = JSON.parse(await readFile(truthPath, 'utf8'));
-  if (!Array.isArray(truth) || truth.some((name) => typeof name !== 'string' || !name.trim())) {
-    throw new Error('Truth must be a JSON array of nonempty filenames.');
-  }
-  const truthNames = new Set(truth);
-  if (truthNames.size !== truth.length) throw new Error('Truth contains duplicate filenames.');
-
-  const { frames, failed } = await loadFrames(framesDir);
-  const indices = new Map(frames.map((frame, index) => [frame.name, index]));
-  const missing = truth.filter((name) => !indices.has(name));
-  const extra = [...indices.keys(), ...failed].filter((name) => !truthNames.has(name));
-  const problems = [];
-  if (missing.length) problems.push(`Missing or unreadable truth frames: ${JSON.stringify(missing)}`);
-  if (extra.length) problems.push(`Extra frames: ${JSON.stringify(extra)}`);
-  if (problems.length) throw new Error(problems.join('\n'));
+  const { frames, truthOrder } = await loadTruthFrames(...args);
 
   const count = frames.length;
   const matrix = buildDistances(frames);
@@ -61,7 +45,7 @@ async function main() {
   const path = greedyPath(matrix, count);
   improvePath(path, matrix);
 
-  const truthSegments = detectSegments(truth.map((name) => indices.get(name)), dist);
+  const truthSegments = splitTruth(frames, truthOrder, dist);
   const detectedSegments = detectSegments(path, dist);
   printSegments('True segments', truthSegments);
   printSegments('Detected segments', detectedSegments);

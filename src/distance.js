@@ -23,8 +23,12 @@ function euclidean(left, right) {
   return Math.sqrt(total);
 }
 
+export function getDistanceMeasure() {
+  return getDistanceMode() === 'l1' ? meanAbsolute : euclidean;
+}
+
 export function buildDistances(frames) {
-  const measure = getDistanceMode() === 'l1' ? meanAbsolute : euclidean;
+  const measure = getDistanceMeasure();
   const count = frames.length;
   const distances = new Float32Array(count * count);
   for (let a = 0; a < count; a++) {
