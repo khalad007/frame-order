@@ -1,12 +1,16 @@
 import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { Worker } from 'node:worker_threads';
 import { crc32 } from 'node:zlib';
 import { PNG } from 'pngjs';
 import { getDistanceMode } from './distance.js';
+import { listFrameNames } from './frame_files.js';
+import { selectDecodeWorkers } from './decode_parallelism.js';
 
 const featureModes = ['rgb32', 'gray64', 'grad32', 'mix', 'norm32'];
 const size = 32;
+export const DENSE_FRAME_LIMIT = 6000;
 
 // pngjs clears RGB for grayscale and truecolor transparency keys.
 // Omit that metadata so transparent pixels keep their source colors.
@@ -31,8 +35,11 @@ function withoutTransparencyKey(bytes) {
   return bytes;
 }
 
-export function decodePng(bytes) {
-  return PNG.sync.read(withoutTransparencyKey(bytes), { skipRescale: true });
+export function decodePng(bytes, { skipRescale = true } = {}) {
+  const png = PNG.sync.read(withoutTransparencyKey(bytes), { skipRescale });
+  if (png.width === 0 || png.height === 0) throw new Error('PNG dimensions must be positive');
+  if (!skipRescale) png.depth = 8;
+  return png;
 }
 
 export function rgbSampleScale({ depth, colorType }) {
@@ -135,40 +142,96 @@ function extractFeatures(png, mode, mixRgbScale) {
   return mixed;
 }
 
-async function loadFrame(directory, name, mode, mixRgbScale) {
-  const bytes = await readFile(join(directory, name));
-  const png = decodePng(bytes);
+export async function decodeFrame(directory, name, mode, mixRgbScale, includeCompact) {
+  let bytes;
+  let png;
+  try {
+    bytes = await readFile(join(directory, name));
+    // Keep the existing sample arithmetic below 16 bits. Rescale 16-bit RGB
+    // samples to 8 bits before averaging.
+    png = decodePng(bytes, { skipRescale: bytes[24] !== 16 });
+  } catch (error) {
+    return { error: error.message };
+  }
   return {
-    name,
     features: extractFeatures(png, mode, mixRgbScale),
+    ...(includeCompact ? { compact: boxRgb(png, 6) } : {}),
     digest: createHash('sha256').update(bytes).digest('hex'),
   };
 }
 
-function compare(left, right) {
-  return left < right ? -1 : left > right ? 1 : 0;
+async function decodeInWorkers(directory, names, mode, mixRgbScale, count, includeCompact) {
+  const results = new Array(names.length);
+  const workers = [];
+  const shares = Array.from({ length: count }, () => []);
+  for (const [index, name] of names.entries()) shares[index % count].push({ index, name });
+
+  try {
+    await Promise.all(shares.map(async (share) => {
+      const worker = new Worker(new URL('./decode_worker.js', import.meta.url), {
+        workerData: { directory, share, mode, mixRgbScale, includeCompact },
+      });
+      workers.push(worker);
+      await new Promise((resolve, reject) => {
+        let received = 0;
+        worker.on('message', ({ index, ...result }) => {
+          results[index] = result;
+          received++;
+        });
+        worker.on('error', reject);
+        worker.once('exit', (code) => {
+          if (code !== 0) reject(new Error(`Decode worker exited with code ${code}`));
+          else if (received !== share.length) reject(new Error('Decode worker returned incomplete results'));
+          else resolve();
+        });
+      });
+    }));
+    return results;
+  } catch (error) {
+    await Promise.allSettled(workers.map((worker) => worker.terminate()));
+    throw error;
+  }
 }
 
-export async function loadFrames(directory) {
+export async function loadFrames(directory, names) {
   const mode = process.env.FEATURE_MODE ?? 'rgb32';
   if (!featureModes.includes(mode)) {
     throw new Error(`Unknown FEATURE_MODE ${JSON.stringify(mode)}. Expected ${featureModes.join(', ')}.`);
   }
   const mixRgbScale = mode === 'mix' && getDistanceMode() === 'l2' ? 1 / Math.sqrt(3) : 1 / 3;
-  const entries = await readdir(directory, { withFileTypes: true });
-  const frames = [];
-  const failed = [];
-  for (const entry of entries) {
-    const { name } = entry;
-    if (!(entry.isFile() || entry.isSymbolicLink()) || !name.toLowerCase().endsWith('.png')) continue;
+  names ??= await listFrameNames(directory);
+  const includeCompact = names.length > DENSE_FRAME_LIMIT;
+  const { count, source } = names.length
+    ? await selectDecodeWorkers()
+    : { count: 0, source: 'no frames' };
+  console.error(`Decode workers: ${count} (${source})`);
+  let results;
+  if (count > 1) {
     try {
-      frames.push(await loadFrame(directory, name, mode, mixRgbScale));
+      results = await decodeInWorkers(directory, names, mode, mixRgbScale, count, includeCompact);
     } catch (error) {
-      console.error(`Could not decode ${JSON.stringify(name)}: ${error.message}`);
-      failed.push(name);
+      console.error(`Decode workers failed: ${error.message}. Falling back to single-threaded decoding.`);
+      console.error('Decode workers: 1 (worker failure fallback)');
     }
   }
-  // Use content to break distance ties. Identical files are interchangeable.
-  frames.sort((a, b) => compare(a.digest, b.digest) || compare(a.name, b.name));
-  return { frames, failed: failed.sort() };
+  if (!results) {
+    results = [];
+    for (const name of names) results.push(await decodeFrame(directory, name, mode, mixRgbScale, includeCompact));
+  }
+
+  const frames = [];
+  const failed = [];
+  for (const [index, result] of results.entries()) {
+    const name = names[index];
+    if ('error' in result) {
+      console.error(`Could not decode ${JSON.stringify(name)}: ${result.error}`);
+      failed.push(name);
+    } else {
+      frames.push({ name, ...result });
+    }
+  }
+  // Preserve the solver's content-based indices. Stable sorting keeps the
+  // sorted filename order within identical files.
+  frames.sort((a, b) => a.digest < b.digest ? -1 : a.digest > b.digest ? 1 : 0);
+  return { frames, failed };
 }

@@ -6,3 +6,4 @@ tools\diagnose_all.bat > diagnosis.txt
 echo diagnosis.txt>> .gitignore
 result_*.txtresult_*.txt
 cues_report.txt
+err_*.txt

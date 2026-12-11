@@ -1,15 +1,8 @@
 import { performance } from 'node:perf_hooks';
 import { buildDistances } from './distance.js';
-import { loadFrames } from './load.js';
+import { DENSE_FRAME_LIMIT, loadFrames } from './load.js';
 import { detectSegments } from './segments.js';
-
-function findRoot(parents, vertex) {
-  while (vertex !== parents[vertex]) {
-    parents[vertex] = parents[parents[vertex]];
-    vertex = parents[vertex];
-  }
-  return vertex;
-}
+import { findRoot } from './union_find.js';
 
 export function greedyPath(distances, count) {
   if (count <= 1) return count === 0 ? [] : [0];
@@ -99,12 +92,8 @@ function logTiming(stage, start) {
   console.error(`${stage}: ${((performance.now() - start) / 1000).toFixed(3)} s`);
 }
 
-export async function run(directory) {
+function solveDense(frames) {
   let start = performance.now();
-  const { frames, failed } = await loadFrames(directory);
-  logTiming('Decode and extract features', start);
-
-  start = performance.now();
   const distances = buildDistances(frames);
   logTiming('Pairwise distances', start);
 
@@ -116,10 +105,22 @@ export async function run(directory) {
   const converged = improvePath(path, distances);
   logTiming(converged ? '2-opt' : '2-opt (time budget reached)', start);
 
-  const count = frames.length;
-  const segments = detectSegments(path, (a, b) => distances[a * count + b]);
+  return { path, dist: (a, b) => distances[a * frames.length + b] };
+}
+
+export async function run(directory, names) {
+  const start = performance.now();
+  const { frames, failed } = await loadFrames(directory, names);
+  logTiming('Decode and extract features', start);
+
+  const sparse = frames.length > DENSE_FRAME_LIMIT;
+  console.error(`Solver mode: ${sparse ? 'sparse' : 'dense'} (${frames.length} frames)`);
+  const { path, dist } = sparse
+    ? (await import('./sparse.js')).solveSparse(frames, logTiming)
+    : solveDense(frames);
+  const segments = detectSegments(path, dist);
   console.error(`Segments: ${segments.length} (lengths: ${segments.map((segment) => segment.length).join(', ')})`);
 
-  const names = path.map((index) => frames[index].name).concat(failed);
-  if (names.length > 0) process.stdout.write(`${names.join('\n')}\n`);
+  const orderedNames = path.map((index) => frames[index].name).concat(failed);
+  if (orderedNames.length > 0) process.stdout.write(`${orderedNames.join('\n')}\n`);
 }
